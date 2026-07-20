@@ -20,17 +20,33 @@ const Loading = ({ percent }: { percent: number }) => {
   }
 
   useEffect(() => {
-    import("./utils/initialFX").then((module) => {
-      if (isLoaded) {
-        setClicked(true);
-        setTimeout(() => {
-          if (module.initialFX) {
-            module.initialFX();
-          }
-          setIsLoading(false);
-        }, 900);
-      }
-    });
+    // Safety net: whatever happens during the intro animations, the page
+    // must never stay locked (body starts with overflow: hidden).
+    const unlockPage = () => {
+      document.body.style.overflowY = "auto";
+      setIsLoading(false);
+    };
+    import("./utils/initialFX")
+      .then((module) => {
+        if (isLoaded) {
+          setClicked(true);
+          setTimeout(() => {
+            try {
+              if (module.initialFX) {
+                module.initialFX();
+              }
+              setIsLoading(false);
+            } catch (err) {
+              console.error("Intro animations failed, unlocking page:", err);
+              unlockPage();
+            }
+          }, 900);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load intro module, unlocking page:", err);
+        unlockPage();
+      });
   }, [isLoaded]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
@@ -46,7 +62,7 @@ const Loading = ({ percent }: { percent: number }) => {
     <>
       <div className="loading-header">
         <a href="/#" className="loader-title" data-cursor="disable">
-          Logo
+          MUSA
         </a>
         <div className={`loaderGame ${clicked && "loader-out"}`}>
           <div className="loaderGame-container">

@@ -31,3 +31,9 @@
     --size: 0px;
   }
 }
+/* Never show the custom cursor on touch devices (tablets included) */
+@media (hover: none), (pointer: coarse) {
+  .cursor-main {
+    display: none;
+  }
+}
