@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEAD MAN'S MAP — How I Made a Three-Act AI Short Film Starring Myself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b08; --panel:#161209; --panel2:#1c160b;
+    --ink:#e8ddc7; --ink-dim:#a89877; --ochre:#c98f3d; --teal:#3fd9b0;
+    --line:#2e2415; --code-bg:#0a0e0c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 6%}
+  /* Masthead */
+  header{padding:88px 0 56px;text-align:center;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 70% 50% at 50% 0%, #1d160a 0%, var(--bg) 70%)}
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--ochre);margin-bottom:26px}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(44px,8vw,84px);line-height:1.02;letter-spacing:.01em}
+  h1 .glow{color:var(--teal);text-shadow:0 0 24px rgba(63,217,176,.35)}
+  .dek{max-width:620px;margin:26px auto 0;color:var(--ink-dim);font-size:19px;line-height:1.6}
+  .byline{margin-top:30px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+  .byline b{color:var(--ochre);font-weight:500}
+  /* Sections */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,4.5vw,42px);margin-bottom:8px}
+  h2 .num{color:var(--ochre);font-size:.6em;vertical-align:.5em;margin-right:10px;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:23px;margin:42px 0 12px;color:var(--ink)}
+  p{margin:16px 0;color:var(--ink)}
+  p.dim{color:var(--ink-dim)}
+  .lede{font-size:20px;line-height:1.7}
+  a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(63,217,176,.3)}
+  /* Film player */
+  .film{margin:40px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .film video{display:block;width:100%;height:auto;background:#000}
+  .caption{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);letter-spacing:.06em;margin-top:10px;text-align:center}
+  /* Figures */
+  figure{margin:34px 0}
+  figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  figcaption{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);letter-spacing:.06em;margin-top:10px}
+  figcaption b{color:var(--ochre);font-weight:500}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+  .grid2 figure{margin:0}
+  /* Code blocks */
+  .prompt{position:relative;margin:22px 0 34px;background:var(--code-bg);border:1px solid #1f2a24;border-left:3px solid var(--teal);border-radius:8px}
+  .prompt .plabel{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--teal);padding:12px 18px 0}
+  .prompt pre{padding:12px 18px 18px;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#c7d6cd}
+  .prompt.ochre{border-left-color:var(--ochre)}
+  .prompt.ochre .plabel{color:var(--ochre)}
+  /* Rules & lists */
+  .rules{margin:26px 0;display:grid;gap:14px}
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+  .rule b{color:var(--ochre)}
+  ul{margin:16px 0 16px 22px}
+  li{margin:8px 0;color:var(--ink)}
+  li::marker{color:var(--ochre)}
+  /* Scene blocks */
+  .scene{margin-top:52px;padding-top:36px;border-top:1px dashed var(--line)}
+  .scene:first-of-type{border-top:none;margin-top:20px;padding-top:0}
+  .scene .stag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--ochre)}
+  .scene h3{margin-top:6px}
+  .what{background:var(--panel2);border-radius:8px;padding:16px 20px;margin:14px 0;color:var(--ink);border:1px solid var(--line)}
+  .what b{color:var(--teal)}
+  /* Act dividers */
+  .act{margin:56px 0 8px;text-align:center;font-family:'Fraunces',serif;font-weight:900;font-size:15px;letter-spacing:.45em;text-transform:uppercase;color:var(--ochre)}
+  .act:before,.act:after{content:"— "}
+  /* Footer */
+  footer{padding:64px 0 90px;text-align:center}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0}
+  .tool{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;border:1px solid var(--line);border-radius:100px;padding:8px 16px;color:var(--ink-dim)}
+  .sig{font-family:'Fraunces',serif;font-style:italic;color:var(--ink-dim);margin-top:26px}
+</style>
+</head>
+<body>
+
+<a href="/films/" style="position:fixed;top:18px;left:18px;z-index:50;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a89877;border:1px solid #2e2415;border-radius:100px;padding:9px 16px;background:rgba(13,11,8,.8);backdrop-filter:blur(6px);text-decoration:none">← All Films</a>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Full Workflow Breakdown · Every Prompt Included</div>
+    <h1>DEAD MAN'S <span class="glow">MAP</span></h1>
+    <p class="dek">I made a three-act pirate blockbuster — ship battle, desert chase, jungle treasure — with myself as the lead actor. No camera. No crew. One night. Here is exactly how, with every prompt that made the final cut.</p>
+    <div class="byline">A voyage in three acts · <b>84 seconds</b> · 10 scenes · 15 reference assets</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">▶</span>The Film</h2>
+    <div class="film">
+      <video controls preload="metadata" poster="https://pub.hyperagent.com/api/published/pbf01KY7XYRYE_MGYKF66D6RW3PK1Q/2838ab87-3f64-4c94-8dc8-c97de8d748a6.png">
+        <source src="https://pub.hyperagent.com/api/published/pbf01KY7XXVRF_QKZ3FTTQRS8X4BWC/dead_mans_map_web.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="caption">DEAD MAN'S MAP (2026) — 84s, 10 generated scenes, native AI audio &amp; dialogue throughout.</div>
+    <p class="lede" style="margin-top:36px">The whole thing runs on one idea: <b>build your world before you shoot a single frame.</b> Character sheets, ships, villains, props — locked as fixed reference images first, so the hero's face (mine), the wardrobe, and the world stay identical from shot to shot. Then every scene is written as a director-grade prompt and generated one clip at a time.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">01</span>The Assets</h2>
+    <p>Before generating any video, I generated the <i>cast and the world</i>. Each asset is a clean reference sheet on a grey studio backdrop — the visual "contract" every later shot must honor. The single most important one: a 3-view character sheet of the hero, built from a handful of my own selfies.</p>
+
+    <h3>The Hero — 3-view pirate sheet (from my selfies)</h3>
+    <figure>
+      <img src="https://pub.hyperagent.com/api/published/pbf01KY7XXWZK_1VYW0Q4WX6E6T8RZ/5d774ce8-cfb9-4327-a74a-7e5ec7614614.png" alt="3-view pirate character sheet: full body front, back, and close-up">
+      <figcaption><b>Why 3 views:</b> the close-up gives the model an exact face to lock onto; front + back covers wardrobe from every camera angle. The cowrie-shell cord is a continuity talisman that survives all three costume changes.</figcaption>
+    </figure>
+    <div class="prompt ochre">
+      <div class="plabel">Image prompt — hero character sheet</div>
+      <pre>3-view cinematic character reference sheet for a film hero: ONE wide frame divided into three panels against a single continuous neutral mid-grey seamless studio backdrop. LEFT panel — full body, FRONT view. CENTER panel — full body, BACK view. RIGHT panel — chest-up frontal CLOSE-UP.
+
+The character is the exact man in the attached reference photos — preserve his real facial identity with 100% fidelity in every panel [describe YOUR actual features here: skin tone, hair, brows, eyes, nose, lips, facial hair, jaw]. Same face, same haircut, same build in all three views. Both arms and hands intact and natural.
+
+Style: gritty cinematic 35mm film photograph, fine film grain, naturalistic matte skin texture — no gloss, no plastic CGI sheen. Soft, heavily diffused low-key studio light, no harsh shadows, no blown highlights, identical across panels.
+
+Wardrobe — age-of-sail pirate, worn-in: faded crimson head-wrap knotted at the back, open off-white linen shirt with sleeves pushed up, worn dark-brown leather waistcoat, wide olive sash under a brass-buckled belt, dark breeches tucked into scuffed bucket-top boots, single brass hoop earring, small white cowrie shell on a leather cord at the throat, light soot smudges — someone who has been at sea and in a fight.</pre>
+    </div>
+
+    <h3>Wardrobe variants — one hero, three acts</h3>
+    <p class="dim">Same face and cowrie cord, re-costumed per act. Generate these as separate sheets so each act's scenes have their own exact reference.</p>
+    <div class="grid2">
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XXYQ0_G2ACF97HHEMYB9WR/0ed25ceb-d894-4c94-8f0f-7a5bb8902760.png" alt="Desert wanderer variant"><figcaption><b>Act II:</b> indigo desert robes, rust scarf, sand-caked.</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XY9CT_QY2NWFNN85QDJNNA/9a6ecc59-f917-40d2-a7b9-52bfbe5f31be.png" alt="Explorer variant clean and torn"><figcaption><b>Act III:</b> explorer khaki — generated CLEAN + TORN in one sheet, so damage continuity is pre-decided.</figcaption></figure>
+    </div>
+
+    <h3>The world &amp; the cast</h3>
+    <div class="grid2">
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYG6J_HZCXGDV6NHPTG0WD/babb7133-a211-46ec-aeef-a564d04fae23.png" alt="Captain's cabin location"><figcaption><b>Location:</b> captain's cabin — asked for a 3/4 angle so the camera has depth to move into.</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XXY37_50TQBP162MXQQBNM/70323796-a9f7-4f37-b91c-4230b667624c.png" alt="Two ship reference sheet"><figcaption><b>Ships:</b> hero brigantine + villain galleon on ONE split sheet — the model always knows both vessels.</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XXXJP_32ZWN3VG24RAPV91/eb012807-4127-4468-b377-f9392e4fb4dc.png" alt="Villain captain sheet"><figcaption><b>Villain:</b> Captain Greyeye — milky eye, grey coat. Distinct silhouette = instant recognition in wide shots.</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYEP5_KRVDWJWGZ9B1755Y/0ea946c1-3847-44ed-bb99-445300e528ac.png" alt="Props sheet: parrot, map, spyglass"><figcaption><b>Props:</b> parrot, the map, spyglass — batched three-to-a-sheet to save generations.</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XY9VV_WFT5413K6D710J9T/48648c65-7478-443b-910e-950a45d32eb8.png" alt="Ostrich rider sheet"><figcaption><b>Act II cast:</b> black-robed riders on goggled war-ostriches (front + rear views).</figcaption></figure>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYCV7_ERVXMEH6WGKXR262/74cf0ad6-8956-4e8e-92eb-9f858a3b5e30.png" alt="Creatures sheet"><figcaption><b>Act III cast:</b> the white macaque (map thief) and the causeway spider.</figcaption></figure>
+    </div>
+    <figure>
+      <img src="https://pub.hyperagent.com/api/published/pbf01KY7XYABE_D4R17G9ER3SD51YM/53b45b70-b014-47ef-85c9-226ab3b7600b.png" alt="Jungle location triptych">
+      <figcaption><b>Efficiency trick:</b> all three jungle locations (colossal tree, ruined causeway, cliff ridge) generated as one triptych — one prompt, three sets.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">02</span>The Prompt Framework</h2>
+    <p class="lede">I don't animate locations directly, and I don't write video prompts freestyle. Two rules changed everything:</p>
+    <div class="rules">
+      <div class="rule"><b>Rule 1 — Still first, then motion.</b> For every scene, first generate a <i>scene still</i>: the hero composited into the location using the reference sheets as inputs. That still becomes the video's exact first frame. Composition, lighting, and the face are locked before a single frame moves.</div>
+      <div class="rule"><b>Rule 2 — Write prompts like a shooting script.</b> Every video prompt uses the same four blocks: <b>SCENE</b> (world + who's in it + "face stays EXACTLY consistent with the first frame"), <b>ACTION</b> (beats mapped to seconds: 0–2s, 2–5s, 5–8s), <b>CAMERA</b> (one clear move), <b>AUDIO</b> (dialogue in quotes + effects + score feel). The model rewards specificity with cinema.</div>
+      <div class="rule"><b>The invisible cut.</b> World transitions are hidden inside opacity: Act I <i>ends</i> with smoke swallowing the frame to 100%; Act II <i>opens</i> inside that same opaque dust and thins into the desert. Two clips, one seamless impossible transition.</div>
+      <div class="rule"><b>Dialogue is free production value.</b> The video model generates synced voices, effects and ambience natively — a shouted "Black sails on the horizon!" or a parrot screaming the bad news twice does more storytelling than any camera move.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">03</span>The Scenes</h2>
+    <p>Assets built, framework set — the actual filmmaking. Every prompt below is the exact text that generated the final cut (8-second clips, 16:9).</p>
+
+    <div class="act">Act I · The Sea</div>
+
+    <div class="scene">
+      <div class="stag">Scene 1</div>
+      <h3>The Map</h3>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYSWH_8Z6A9CHJH161XYK0/b8560b5e-a067-46b3-a069-783b248885dd.png" alt="Scene 1 still — the cabin"><figcaption>The scene still that became frame one — hero + cabin + case composited from three reference sheets.</figcaption></figure>
+      <div class="what"><b>What it does:</b> establishes the treasure and the threat in one beat — map discovery, a whispered title drop, and the door-bang reveal that starts the movie's engine.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: pirate captain's cabin below deck, warm swinging lantern light, daylight blades through hull planks. The young pirate captain from the first frame (crimson head-wrap, cowrie cord, linen shirt, leather waistcoat — face stays EXACTLY consistent with the first frame) kneels at an iron-banded chest holding a half-unrolled aged treasure map.
+
+ACTION: 0-3s — he rises to the chart table and unrolls the map fully with both hands, the lantern's swinging light sweeping across the ring-shaped island and the skull mark; his eyes narrow, then widen. 3-5s — he whispers to himself: "The Dead Man's Map... it's real." 5-8s — the cabin door BANGS open behind him, hard daylight flooding in around a young crewman's silhouette who shouts, urgent: "Captain! Black sails on the horizon!" — the captain's head snaps up from the map.
+
+CAMERA: slow push-in over the chart table onto his lit face, then a quick rack to the doorway on the bang.
+
+AUDIO: deep hull creaks, lantern chain squeak, heavy paper crackle, his hushed line, the door BANG, the crewman's shouted line, muffled sea and gull cries outside. Low tense string pulse rising underneath.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 2</div>
+      <h3>Black Sails</h3>
+      <div class="what"><b>What it does:</b> the spyglass crash-zoom POV shows the goal (the island) and the threat (black sails) in a single shot — and the parrot's shrieked warning makes the scene land.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: sunlit quarterdeck of a weathered cream-sailed brigantine at sea. The young pirate captain from the first frame (crimson head-wrap, cowrie cord, linen shirt, leather waistcoat — face stays EXACTLY consistent with the first frame) stands at the wheel raising a dented brass spyglass, an emerald-green parrot with a golden chest gripping his shoulder.
+
+ACTION: 0-2s — he snaps the spyglass to his eye. 2-4s — MONOCULAR POV crash-zoom through the round vignette: a ring-shaped island shimmering on the horizon, a dark stone idol just visible at its center. 4-6s — the POV whip-pans left and refocuses: JET-BLACK SAILS closing fast, cutting the swell. 6-8s — back on his face as he lowers the glass, jaw tightening; the parrot flares its wings and shrieks twice in a scratchy voice: "Black sails! Black sails!" — he mutters, low and cold: "Not today."
+
+CAMERA: handheld beat on him, hard crash-zoom POV with monocular vignette, whip-pan, then a tight reactive close-up.
+
+AUDIO: wind in rigging, hull cutting swell, gull cries, the zoom whoosh, canvas snap, the parrot's two shrieked lines, his low muttered line. Tense pulse quickening.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 3</div>
+      <h3>"Sink Him."</h3>
+      <div class="what"><b>What it does:</b> villain introduction — merging his one line and the cannon shot he fires <i>himself</i> into a single unbroken take is what makes Greyeye feel dangerous.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: the dark gun deck of a black-hulled galleon under jet-black sails, hard bright sky. The gaunt villain captain from the first frame (milky blind left eye, scar through brow, iron-grey braided beard, black tricorn, storm-grey longcoat — design stays EXACTLY consistent with the first frame) stands beside a run-out bronze cannon holding a smoking linstock.
+
+ACTION: 0-3s — he takes one slow step to the cannon, unhurried, and speaks low and cold without raising his voice: "He has my map. Sink him." 3-5s — he presses the linstock to the touchhole HIMSELF; the fuse spits sparks. 5-6s — the cannon FIRES: a massive concussion, violent recoil against the ropes, a rolling wall of white gunsmoke swallowing the lens. 6-8s — HARD CUT inside the smoke to open sea: a towering column of white water erupts just beside the distant cream-sailed brigantine — a near miss — the column collapsing in slow heavy sheets.
+
+CAMERA: slow creep toward him at chest height through the first line; locked off for the blast recoil; the cut to a long-lens shot of the splash beside the fleeing ship.
+
+AUDIO: deep galleon creaks, wind in black canvas, his quiet venomous line, fuse hiss, a colossal cannon BOOM with ringing tail, rope-strain snap of recoil, then the distant heavy whoomp of the water column and spreading hiss. Dark brass drone underneath.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 4</div>
+      <h3>The Barrage</h3>
+      <div class="what"><b>What it does:</b> pure spectacle with a physics trick — a slow-motion cannonball beat sandwiched between full-speed water strikes sells the danger without hurting the hero yet.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: the main deck of the cream-sailed brigantine, mid-battle, hard bright daylight, spray everywhere. The young pirate captain from the first frame (crimson head-wrap, cowrie cord, linen shirt, leather waistcoat — face stays EXACTLY consistent with the first frame) grips a rigging line, braced low, as two towering water columns collapse alongside the port rail.
+
+ACTION: 0-2s — the columns crash down over the rail, a sheet of seawater lashing across him; he ducks and holds, drenched. 2-5s — SLOW MOTION: a cannonball rips through the wooden rail beside him, splinters spiraling lazily past his face, droplets hanging in the air, his eyes tracking it. 5-8s — time SNAPS back to full speed: he turns and roars over the din to his crew, "HOLD ON!" — as a third column erupts even closer, the whole frame shuddering with the strike.
+
+CAMERA: handheld on the deck with him, shaking on every strike; the slow-motion beat steadies eerily, then chaos resumes.
+
+AUDIO: overlapping cannon booms near and far, tons of falling water, wood splinter CRACK, the eerie muffled slow-motion lull with a single heartbeat, his roared line, ship groans, ringing ears tail. Driving drums under it all.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 5</div>
+      <h3>Abandon Ship</h3>
+      <div class="what"><b>What it does:</b> the Act I climax AND the transition device — ending the shot inside 100% opaque smoke is what makes the cut to the desert feel like sorcery.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: the bow of the burning cream-sailed brigantine, fire in the rigging, black smoke rolling. The young pirate captain from the first frame (crimson head-wrap, cowrie cord, linen shirt, leather waistcoat, rolled map gripped in one fist — face stays EXACTLY consistent with the first frame) is coiled on the bowsprit rail, about to jump.
+
+ACTION: 0-2s — he LEAPS from the bowsprit, arms wide, map fist high. 2-5s — SLOW MOTION mid-air: behind him the ship's powder magazine DETONATES — the entire brigantine erupts in a rolling orange fireball, masts kicked outward, his airborne silhouette black against the blast, embers streaking past the lens. 5-8s — full speed: he knifes into the sea; the shockwave flattens the water; then a rolling wall of smoke, steam and debris-dust sweeps across the surface and swallows the frame completely — ending fully opaque, warm grey-brown murk.
+
+CAMERA: low frontal wide from just above the water; the leap crosses over the lens; hold as the smoke wall consumes everything to 100%.
+
+AUDIO: fire roar and cracking spars, his sharp breath, the apocalyptic BOOM with deep sub-bass bloom and ringing tail, slow-motion muffle, the knife-splash, then the smoke wall's low rolling rumble fading toward silence.</pre></div>
+    </div>
+
+    <div class="act">Act II · The Desert</div>
+
+    <div class="scene">
+      <div class="stag">Scene 6</div>
+      <h3>The Impossible Desert</h3>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYTBC_KF11FHB41KR734BK/a328f1fb-9582-4cc5-b5f0-baa8f3b67419.png" alt="Scene 6 still — opaque dust wall"><figcaption>The still is 95% dust with a ghost of a silhouette — the video opens here and <i>thins</i> into a new world.</figcaption></figure>
+      <div class="what"><b>What it does:</b> the money transition. Opens inside the same opaque murk Scene 5 ended in, and resolves into the Sahara — sea to sand with no visible cut. The riders' unison head-snap plants Act II's threat.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: the frame OPENS inside an opaque wall of warm ochre dust — nothing visible for the first beats, only suspended murk and a faint dark silhouette low in frame.
+
+ACTION: 0-3s — the murk slowly thins and lifts, revealing endless rolling Sahara dunes under a high merciless sun — a total, impossible change of world from sea to sand; 3-6s — the silhouette resolves: a young man hauls himself over the knife-edge dune crest, sand-caked and staggering — deep brown skin, short coily hair with a fade, light mustache and small chin beard, layered indigo Tuareg-style robes with a rust-orange scarf, a small white cowrie shell on a cord at his throat, a rolled map jammed through his belt; he drops to his knees on the crest, scans the horizon of empty dunes, and screams hoarse and cracking: "HELLO?! ANYBODY?!" — the echo dies into wind; 6-8s — far across the dune field, THREE black-robed riders mounted on huge black goggle-wearing ostriches snap their heads toward the scream in perfect unison, exchange a rough guttural word, and launch into a sprint, sand kicking.
+
+CAMERA: static inside the dust, then a slow drift down to meet him at the crest; a hard long-lens cut to the three riders for the unison head-snap and launch.
+
+AUDIO: low rumble decaying into thin desert wind, sand hiss, his ragged breathing and cracked scream with a dying echo, distant guttural voices, three ostrich screeches, drumming feet building. A lone frame-drum pulse begins.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 7</div>
+      <h3>Ostrich Chase</h3>
+      <div class="what"><b>What it does:</b> Act II's set-piece — and the second invisible transition: the dive into the oasis pond ends underwater in darkness, which is exactly where Act III begins.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: vast dune field, high hard sun. The young desert wanderer from the first frame (indigo robes, rust-orange scarf, cowrie cord, map through his belt — face stays EXACTLY consistent with the first frame) sprints down the steep face of a giant dune, sand avalanching, while three black-robed riders on huge goggle-wearing black ostriches crest the ridge above in pursuit.
+
+ACTION: 0-3s — the riders plunge down the face after him in a spreading V of kicked sand, ostrich necks pumping, gaining fast; 3-5s — a rider swings a coiled rope overhead and hurls it — it whistles past the runner's shoulder and bites into the sand; he stumbles, rolls, comes up still running; 5-8s — he hits the valley floor at full sprint and DIVES headlong into the small green oasis pond — a hard splash, then the camera PLUNGES underwater with him: bubbles, thrashing indigo cloth, the light dimming to deep green-black.
+
+CAMERA: fast tracking alongside his sprint, low and shaking; whip to the rope throw; then a plunge-cam follow into the water ending in dark green murk.
+
+AUDIO: pounding three-toed ostrich strides, screeches, wind roar of the sprint, the rope whistle and sand bite, his gasps, the huge SPLASH, then instantly muffled underwater churn and slowing heartbeat. Drum pulse cuts dead at the splash.</pre></div>
+    </div>
+
+    <div class="act">Act III · The Jungle</div>
+
+    <div class="scene">
+      <div class="stag">Scene 8</div>
+      <h3>The Thief</h3>
+      <div class="what"><b>What it does:</b> surfaces from the underwater blackout into a third world, resets the stakes with comedy — the macaque stealing the map makes the final act personal.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: opens in dark green underwater murk with bubbles — then brightens. A jungle pool at the foot of a colossal strangler-fig tree, god-rays through mist. The young explorer from the first frame (khaki field shirt, olive trousers, leather satchel, cowrie shell cord — face stays EXACTLY consistent with the first frame) is wading out of the waist-deep water, soaked, holding the rolled map high and dry; a snow-white macaque with amber eyes crouches on the buttress root beside him.
+
+ACTION: 0-2s — he breaks the surface gasping, wades toward the root, water streaming off him; 2-4s — he lifts the map to eye level, exhales in relief that it is dry — and the WHITE MACAQUE snatches it clean out of his hand and bolts up the root; 4-8s — a beat of pure disbelief on his face, then he explodes forward, crashing through ferns after it, bellowing: "HEY!! COME BACK HERE!!" — the macaque glances back mid-leap, map in paw, almost grinning.
+
+CAMERA: rises with him out of the water, snaps to the theft in a fast insert, then a low chasing track through the ferns behind him.
+
+AUDIO: muffled underwater beat resolving to jungle ambience — dripping canopy, insect drone, rich birdsong; his gasp; the quick snatch-rustle; his echoing bellow; the macaque's taunting chitter; branches whipping. A playful-tense hand-drum groove kicks in.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 9</div>
+      <h3>Eight Legs</h3>
+      <div class="what"><b>What it does:</b> the jungle gauntlet — and the payoff of generating the torn-wardrobe variant in advance: the spider's leg-rake "causes" damage the reference sheet already defined.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: a ruined moss-swallowed stone causeway through dense jungle, green light shafts. The young explorer from the first frame (khaki shirt with ripped shoulder, claw-torn trouser legs, satchel, cowrie cord — face stays EXACTLY consistent with the first frame) sprints toward camera at full stride; ahead of him the snow-white macaque bounds along a fallen pillar clutching the rolled map; behind him a giant black orb-weaver spider descends from the canopy on a thick silk line.
+
+ACTION: 0-2s — the spider lands on the causeway with a heavy chitinous impact and lunges after him, legs hammering the stone; 2-5s — he vaults a fallen pillar, and the spider's foreleg rakes across his calf mid-vault, tearing the trouser fabric wider — he grunts, lands hard, rolls, comes up sprinting without breaking stride; 5-8s — the macaque leaps through a blazing shaft of light ahead and vanishes over a root wall; he plants a hand and hurdles after it, the spider skidding to a frustrated stop behind, hissing, too big to follow through the gap.
+
+CAMERA: frontal tracking pulling backward ahead of his sprint, the spider looming in deep background; a whip-down to the leg rake; low rising shot as he hurdles the root wall over the lens.
+
+AUDIO: pounding footfalls on stone, the spider's heavy chitin clicks and dry hiss, silk-line twang, the fabric TEAR and his sharp grunt, macaque chitter ahead, canopy birds scattering. Hand-drum groove driving to a spike.</pre></div>
+    </div>
+
+    <div class="scene">
+      <div class="stag">Scene 10</div>
+      <h3>Dead Man's Cove</h3>
+      <figure><img src="https://pub.hyperagent.com/api/published/pbf01KY7XYTV8_30CE3JBEG4SKNYEK/248a9a8a-ae90-4d3f-912b-eb87c2446051.png" alt="Scene 10 still — the ring cove"><figcaption>The finale still: hero from behind, the ring cove, the green glow — composition locked before motion.</figcaption></figure>
+      <div class="what"><b>What it does:</b> the reveal, the reconciliation (map returned), the parrot's button line, and the sequel hook — one rising crane move carries all of it.</div>
+      <div class="prompt"><div class="plabel">Video prompt</div><pre>SCENE: from low behind the young explorer from the first frame (torn khaki shirt, satchel, cowrie cord — face stays EXACTLY consistent when seen in profile) as he bursts through ferns onto a cliff ridge and stops dead. Below: a hidden ring-shaped cove of turquoise water enclosed by black volcanic cliffs, and at its center a tiny stone altar islet pulsing with a faint cold green glow, mist curling off the water. Late golden light.
+
+ACTION: 0-3s — he arrives hard, chest heaving, and the camera rises slowly past his shoulder, letting the whole impossible cove reveal itself; 3-5s — the snow-white macaque swings onto a branch beside him and, sheepish, holds the rolled map out in one small paw; he takes it without looking away from the glow; 5-8s — the emerald-green parrot swoops in and lands on his shoulder, flares its wings and squawks: "Treasure! Treasure!" — he unrolls the map one-handed, glances from the skull mark to the glowing islet, and breathes with a slow half-smile: "There you are." SLOW push past his profile toward the green pulse below, then a gentle fade to black.
+
+CAMERA: low behind-the-shoulder arrival, a rising crane past him for the reveal, ending in a slow push toward the glow and fade.
+
+AUDIO: wind at the ridge, distant surf far below, fern rustle, the macaque's apologetic chirp, the parrot's squawked line, paper unroll, his quiet awed line, a deep soft harmonic thrum from the glow. Warm swelling score with the frame-drum pulse resolving — then silence into the fade.</pre></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">04</span>The Edit</h2>
+    <p>Ten clips + one title card, stitched with ffmpeg. Three post tricks worth stealing:</p>
+    <ul>
+      <li><b>The title sting is synthesized, not licensed.</b> A decaying 42&nbsp;Hz + 63&nbsp;Hz sine stack (<span style="font-family:'JetBrains Mono',monospace;font-size:13px">aevalsrc</span>) makes a perfectly serviceable cinematic sub-bass boom under the end card.</li>
+      <li><b>The zoompan trap:</b> feeding ffmpeg's <span style="font-family:'JetBrains Mono',monospace;font-size:13px">zoompan</span> a looped image multiplies frames (my 4-second title card once rendered as 6½ minutes). Feed it a <i>single</i> input frame with <span style="font-family:'JetBrains Mono',monospace;font-size:13px">d=96</span> for a clean 4s push-in at 24fps.</li>
+      <li><b>Re-encode everything to one spec</b> (1280×720, 24fps, AAC 48kHz) through a single concat filter — mixed source bitrates otherwise produce audio drift at the joins.</li>
+    </ul>
+    <figure>
+      <img src="https://pub.hyperagent.com/api/published/pbf01KY7XYRYE_MGYKF66D6RW3PK1Q/2838ab87-3f64-4c94-8dc8-c97de8d748a6.png" alt="Dead Man's Map title card">
+      <figcaption><b>The end card</b> — engraved-map letterforms, a ghosted compass rose, and one tiny green light: the treasure, still out there.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2 style="font-size:30px">Steal This Workflow</h2>
+    <p class="dim" style="max-width:560px;margin:14px auto">Reference sheets → scene stills → scripted 8-second prompts → one edit pass. The order is the whole secret. Your face goes where mine went: a few clear selfies into the character sheet prompt, and you're the lead.</p>
+    <div class="tools">
+      <span class="tool">Selfies → character sheets</span>
+      <span class="tool">Nano Banana Pro · stills</span>
+      <span class="tool">GPT Image 2 · title type</span>
+      <span class="tool">Veo 3.1 · 8s clips + native audio</span>
+      <span class="tool">Claude · prompt direction</span>
+      <span class="tool">ffmpeg · the edit</span>
+    </div>
+    <p class="sig">Written from the captain's cabin. The dust settles. The map is real. ⚓</p>
+  </div>
+</footer>
+
+</body>
+</html>
