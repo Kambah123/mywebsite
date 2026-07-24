@@ -26,6 +26,9 @@ const Navbar = () => {
     let links = document.querySelectorAll(".header ul a");
     links.forEach((elem) => {
       let element = elem as HTMLAnchorElement;
+      // Links without data-href (e.g. /films/) navigate normally —
+      // only in-page section links get the smooth-scroll treatment.
+      if (!element.getAttribute("data-href")) return;
       element.addEventListener("click", (e) => {
         if (window.innerWidth > 1024) {
           e.preventDefault();
@@ -99,6 +102,11 @@ const Navbar = () => {
           <li>
             <a data-href="#work" href="#work">
               <HoverLinks text="WORK" />
+            </a>
+          </li>
+          <li>
+            <a href="/films/" data-cursor="disable">
+              <HoverLinks text="FILMS" />
             </a>
           </li>
           <li>
